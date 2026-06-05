@@ -4,33 +4,56 @@ __pycache__/
 *$py.class
 *.so
 .Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Виртуальное окружение
 venv/
+ENV/
 env/
 
-# Данные
-data/input/*
-data/output/*
-data/tmp/*
-!data/input/.gitkeep
-!data/output/.gitkeep
+# Секреты и конфиги
+.env
+*.pem
+*.key
 
-# Модели
-models/*
-!models/.gitkeep
+# Данные и результаты
+data/input/
+data/output/
+web_uploads/
+web_results/
+tmp/
+
+# Модели (Vosk/Whisper весят гигабайты)
+models/
+
+# Аудио/видео записи
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.mp4
 
 # Логи
-logs/*
-!logs/.gitkeep
+*.log
+logs/
 
 # IDE
 .idea/
 .vscode/
 *.swp
 *.swo
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Env
-.env
+*~

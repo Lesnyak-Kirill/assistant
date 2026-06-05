@@ -7,9 +7,6 @@ except ImportError:
 
 
 def mark_roles(transcript: str) -> dict:
-    """
-    Определяет роли участников встречи.
-    """
     client = LLMClient()
     prompt_template = load_prompt("roles")
     prompt = prompt_template.replace("{transcript}", transcript[:15000])

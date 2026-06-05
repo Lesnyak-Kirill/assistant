@@ -1,10 +1,345 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Цифровой ассистент совещаний | Банк Уралсиб</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 60px 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9ff;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #764ba2;
+            background: #e8ebff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .upload-text {
+            font-size: 18px;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            font-size: 14px;
+            color: #999;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .progress-container {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 30px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .status-message {
+            text-align: center;
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result-card {
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-info h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .result-info p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            text-decoration: none;
+            transition: transform 0.2s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+    </style>
 </head>
 <body>
-$END$
+    <div class="container">
+        <h1>Цифровой ассистент совещаний</h1>
+        <p class="subtitle">Банк Уралсиб</p>
+        <p class="subtitle">Автоматическая обработка встреч</p>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">[Файл]</div>
+            <div class="upload-text">Перетащите аудиофайл сюда</div>
+            <div class="upload-hint">или нажмите для выбора (MP3, WAV, M4A)</div>
+            <input type="file" id="fileInput" accept=".mp3,.wav,.m4a">
+        </div>
+
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill">0%</div>
+            </div>
+            <div class="status-message" id="statusMessage">Обработка...</div>
+        </div>
+
+        <div class="results" id="results">
+            <h2 style="margin-bottom: 20px; color: #333;">Результаты обработки</h2>
+
+            <div class="result-card">
+                <div class="result-info">
+                    <h3>Транскрипция</h3>
+                    <p>Распознанный текст встречи</p>
+                </div>
+                <a href="/download/transcript" class="download-btn">Скачать</a>
+            </div>
+
+            <div class="result-card">
+                <div class="result-info">
+                    <h3>Саммари</h3>
+                    <p>Краткое содержание</p>
+                </div>
+                <a href="/download/summary" class="download-btn">Скачать</a>
+            </div>
+
+            <div class="result-card">
+                <div class="result-info">
+                    <h3>Задачи</h3>
+                    <p>Список задач с ответственными</p>
+                </div>
+                <a href="/download/tasks" class="download-btn">Скачать</a>
+            </div>
+
+            <div class="result-card">
+                <div class="result-info">
+                    <h3>Протокол</h3>
+                    <p>Официальный протокол встречи</p>
+                </div>
+                <a href="/download/protocol" class="download-btn">Скачать</a>
+            </div>
+
+            <div class="result-card">
+                <div class="result-info">
+                    <h3>Единый отчет (Word)</h3>
+                    <p>Все результаты в одном документе</p>
+                </div>
+                <a href="/download/word" class="download-btn">Скачать</a>
+            </div>
+        </div>
+
+        <div class="error" id="error"></div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const statusMessage = document.getElementById('statusMessage');
+        const results = document.getElementById('results');
+        const error = document.getElementById('error');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length) handleFile(files[0]);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) handleFile(e.target.files[0]);
+        });
+
+        async function handleFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            uploadArea.style.display = 'none';
+            progressContainer.style.display = 'block';
+            error.style.display = 'none';
+            results.style.display = 'none';
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    pollStatus();
+                } else {
+                    showError(data.error);
+                    resetUI();
+                }
+            } catch (err) {
+                showError('Ошибка загрузки файла: ' + err.message);
+                resetUI();
+            }
+        }
+
+        async function pollStatus() {
+            const interval = setInterval(async () => {
+                try {
+                    const response = await fetch('/status');
+                    const status = await response.json();
+
+                    progressFill.style.width = status.progress + '%';
+                    progressFill.textContent = status.progress + '%';
+                    statusMessage.textContent = status.message;
+
+                    if (!status.active && status.progress === 100) {
+                        clearInterval(interval);
+                        showResults();
+                    } else if (!status.active) {
+                        clearInterval(interval);
+                        showError(status.message);
+                        resetUI();
+                    }
+                } catch (err) {
+                    clearInterval(interval);
+                    showError('Ошибка получения статуса');
+                    resetUI();
+                }
+            }, 2000);
+        }
+
+        function showResults() {
+            setTimeout(() => {
+                progressContainer.style.display = 'none';
+                results.style.display = 'block';
+            }, 500);
+        }
+
+        function showError(message) {
+            error.textContent = 'Ошибка: ' + message;
+            error.style.display = 'block';
+        }
+
+        function resetUI() {
+            setTimeout(() => {
+                uploadArea.style.display = 'block';
+                progressContainer.style.display = 'none';
+                progressFill.style.width = '0%';
+            }, 3000);
+        }
+    </script>
 </body>
 </html>
